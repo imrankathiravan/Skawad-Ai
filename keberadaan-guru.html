@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#073b78">
+    <title>Keberadaan Guru | SKAWAD AI</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="keberadaan-guru.css">
+    <script src="keberadaan-guru.js" defer></script>
+</head>
+<body class="home announcements-page portal-page">
+    <header class="announcements-header">
+        <div class="home-shell announcements-header-content">
+            <nav class="portal-nav" aria-label="Navigasi halaman">
+                <a class="announcements-back" href="index.html">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m12 5-7 7 7 7M5 12h14"/>
+                    </svg>
+                    Kembali ke Utama
+                </a>
+            </nav>
+            <div class="announcements-identity">
+                <span class="home-icon portal-header-mark"><img class="portal-crest" src="icons/icon-192.png" width="192" height="192" alt="Lencana SK Kampung Jawa 2"></span>
+                <div><h1>Keberadaan Guru</h1><p>SK Kampung Jawa 2</p></div>
+            </div>
+        </div>
+        <svg class="home-wave announcements-wave" viewBox="0 0 1200 95" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 45c200 38 386 48 609 19 229-29 409-79 591-61v92H0Z" fill="#65b9fa" opacity=".5"/>
+            <path d="M0 69c243 36 432 27 632 1 213-28 401-56 568-33v58H0Z" fill="#c5e3ff"/>
+            <path d="M0 81c224 20 429 16 637-6 215-23 388-40 563-22v42H0Z" fill="#e5f2ff"/>
+        </svg>
+    </header>
+    <main class="home-shell announcements-main presence">
+        <p class="presence-notice">Demonstrasi sahaja. Gunakan nama dan maklumat rekaan. Rekod disimpan dalam pelayar ini.</p>
+        <nav class="presence-actions" aria-label="Pilihan Keberadaan Guru">
+            <a class="portal-button portal-button-primary" href="#rekod">Rekod Keberadaan Guru</a>
+            <a class="portal-button" href="#semak">Semak Keberadaan Guru</a>
+        </nav>
+        <p id="presence-message" class="presence-message" role="status"></p>
+        <section id="rekod" class="announcement presence-panel" aria-labelledby="record-title">
+            <h2 id="record-title">Rekod Keberadaan Guru</h2>
+            <form id="presence-form" class="presence-form">
+                <label>Nama Guru
+                    <input id="teacher-name" type="text" maxlength="100" required autocomplete="off">
+                </label>
+                <label>Kategori Guru
+                    <select id="teacher-category" required>
+                        <option value="" disabled selected>Pilih kategori guru</option>
+                        <option>Guru Sesi Pagi</option>
+                        <option>Guru Sesi Petang</option>
+                        <option>Pentadbir</option>
+                    </select>
+                </label>
+                <label>Sebab
+                    <select id="teacher-reason" required>
+                        <option value="">Pilih sebab</option>
+                        <option>Aktiviti Sekolah</option>
+                        <option>Cuti Sakit</option>
+                        <option>Cuti Rehat Khas</option>
+                        <option>Urusan Rasmi</option>
+                        <option>Cuti Kuarantin</option>
+                        <option>Lain-lain</option>
+                    </select>
+                </label>
+                <label id="other-reason-label" hidden>Sila nyatakan
+                    <select id="other-reason">
+                        <option value="">Pilih sebab umum</option>
+                        <option>Urusan jadual</option>
+                        <option>Tugasan dalaman</option>
+                        <option>Urusan lain</option>
+                    </select>
+                </label>
+                <div class="presence-dates">
+                    <label>Tarikh Mula <input id="date-start" type="date" required max="9999-12-31"></label>
+                    <label>Tarikh Tamat <input id="date-end" type="date" required max="9999-12-31"></label>
+                </div>
+                <p>Tempoh: <output id="presence-duration" for="date-start date-end"></output></p>
+                <div class="presence-actions">
+                    <button class="portal-button portal-button-primary" type="submit">Hantar Rekod</button>
+                </div>
+            </form>
+        </section>
+        <section id="semak" class="announcement presence-panel" aria-labelledby="review-title">
+            <h2 id="review-title">Semak Keberadaan Guru</h2>
+            <label class="presence-date-label">Tarikh semakan <input id="review-date" type="date" required max="9999-12-31"></label>
+            <label class="presence-date-label">Kategori Guru
+                <select id="review-category">
+                    <option value="">Semua</option>
+                    <option>Guru Sesi Pagi</option>
+                    <option>Guru Sesi Petang</option>
+                    <option>Pentadbir</option>
+                </select>
+            </label>
+            <p id="presence-total" aria-live="polite"></p>
+            <ul id="presence-category-totals" class="presence-category-totals" aria-label="Jumlah mengikut kategori"></ul>
+            <ul id="presence-results" class="presence-results"></ul>
+        </section>
+    </main>
+    <footer class="imrax-brand">
+        <span class="imrax-brand-caption">Powered by</span>
+        <span class="imrax-brand-name"><strong>IMRA<span class="imrax-brand-accent">X</span></strong> Core X1</span>
+    </footer>
+</body>
+</html>

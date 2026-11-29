@@ -379,7 +379,7 @@ body {
     padding-bottom: clamp(2.45rem, 5vw, 4.75rem);
 }
 
-.home-crest-frame {
+:is(.home-crest-frame, .launch-crest-frame) {
     position: relative;
     flex: none;
     height: clamp(5rem, 3rem + 9vw, 9rem);
@@ -387,7 +387,7 @@ body {
     overflow: hidden;
 }
 
-.home-school-logo {
+:is(.home-school-logo, .launch-crest) {
     /* Map the original 800×1000 reference image into the crest bounds (191, 202, 412, 596). */
     position: absolute;
     top: calc(-202 / 596 * 100%);
@@ -514,6 +514,7 @@ body {
 .home-menu {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
     gap: clamp(.7rem, 1.7vw, 1.15rem);
     margin-top: clamp(1rem, 3vw, 2rem);
 }
@@ -592,15 +593,43 @@ body {
     font-weight: 650;
 }
 
-.home-card-attendance {
-    grid-column: 1 / -1;
-    border-width: 2px;
-    background: linear-gradient(110deg, #e7f4ff, #fbfdff 50%, #edf7ff);
+.home-menu > .home-card[hidden] {
+    display: none;
 }
 
-.home-card-attendance strong {
-    font-size: clamp(1.12rem, 3.25vw, 2rem);
+.home-card:has(.home-notification) { position: relative; }
+.home-notification:not([hidden]) {
+    position: absolute;
+    inset: .4rem .5rem auto auto;
+    display: grid;
+    place-items: center;
+    min-width: 1.3rem;
+    height: 1.3rem;
+    padding-inline: .24rem;
+    border: 1px solid #fff;
+    border-radius: 999px;
+    background: #b42334;
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 750;
+    line-height: 1;
 }
+
+.announcement-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.announcement-unread { border-inline-start-color: #1262b5; }
+.announcement-unread-label { color: #064c92; font-size: .8rem; font-weight: 700; }
+.announcement-open { width: fit-content; padding-block: .55rem; color: #064c92; cursor: pointer; font-weight: 650; }
+.announcement-feed :is(#announcementList, #archiveList) { grid-template-columns: minmax(0, 1fr); }
+.announcement-attachments { display: grid; gap: .4rem; padding: 0; list-style: none; }
+.announcement-attachments button { max-width: 100%; min-height: 44px; overflow-wrap: anywhere; text-align: start; }
 
 .home a:focus-visible {
     outline: 3px solid #07519e;
@@ -610,6 +639,10 @@ body {
 @media (min-width: 37.5rem) {
     .home-menu {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .home-menu > .home-card-full-row {
+        grid-column: 1 / -1;
     }
 }
 
@@ -933,6 +966,81 @@ blockquote.announcement-copy {
 
 .portal-details dd + dt {
     margin-top: .4rem;
+}
+
+.imrax-brand {
+    display: grid;
+    justify-items: center;
+    gap: .15rem;
+    padding: 1.2rem 1rem calc(1.2rem + env(safe-area-inset-bottom, 0px));
+    color: #102b4b;
+    text-align: center;
+    line-height: 1.2;
+}
+
+.imrax-brand-caption {
+    color: #405a77;
+    font-size: .72rem;
+}
+
+.imrax-brand-name {
+    font-size: clamp(.94rem, 2vw, 1.1rem);
+    font-weight: 500;
+}
+
+.imrax-brand-name strong { font-weight: 800; }
+.imrax-brand-accent { color: #0759b7; }
+
+.chat-composer .imrax-brand { padding: .45rem 0 0; }
+.chat-composer .imrax-brand-name { font-size: .875rem; }
+
+.launch-splash { display: none; }
+.skawad-launch .launch-splash {
+    position: fixed;
+    z-index: 10;
+    inset: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+    justify-items: center;
+    padding: max(1rem, env(safe-area-inset-top, 0px)) 1rem max(.65rem, env(safe-area-inset-bottom, 0px));
+    background: radial-gradient(ellipse at 50% 44%, #102f57, #071a36 72%);
+    color: #fff;
+    text-align: center;
+    overflow: auto;
+    transition: opacity .25s ease, visibility 0s linear .25s;
+}
+
+.skawad-ready .launch-splash { opacity: 0; visibility: hidden; pointer-events: none; }
+.launch-identity { grid-row: 2; display: grid; justify-items: center; gap: .3rem; }
+.launch-crest-frame { height: min(24vh, 8rem); margin-bottom: .55rem; }
+.launch-crest { clip-path: url(#home-crest-outline); }
+.launch-title { font-size: clamp(1.7rem, 8vw, 2.65rem); font-weight: 800; letter-spacing: .12em; line-height: 1.15; }
+.launch-school { font-size: clamp(.88rem, 4vw, 1.1rem); color: #d8e9ff; }
+.launch-status { display: flex; align-items: center; gap: .5rem; margin-top: .7rem; font-size: .83rem; color: #d8e9ff; }
+.launch-splash .imrax-brand { grid-row: 3; align-self: end; color: #f4f8ff; padding-block: .5rem; }
+.launch-splash .imrax-brand-caption { color: #c2dcfc; }
+.launch-splash .imrax-brand-accent { color: #65baff; }
+
+.loading-ring {
+    width: .85em;
+    height: .85em;
+    flex: none;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: loading-turn .75s linear infinite;
+}
+
+@keyframes loading-turn { to { transform: rotate(360deg); } }
+
+.chat-processing { display: flex; justify-content: center; align-items: center; gap: .4rem; color: #315b86; font-size: .75rem; }
+.chat-processing .loading-ring { display: none; }
+.chat-processing:has(#chat-processing-text:not(:empty)) { margin-top: .4rem; }
+.chat-processing:has(#chat-processing-text:not(:empty)) .loading-ring { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+    .skawad-launch .launch-splash { transition: none; }
+    .loading-ring { animation: none; }
 }
 
 /* Chat application layout. The transcript is the only scroll container. */

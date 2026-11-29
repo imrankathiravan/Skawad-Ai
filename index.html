@@ -6,10 +6,42 @@
     <meta name="theme-color" content="#073b78">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <title>SKAWAD AI</title>
+    <script>
+        (() => {
+            const key = "skawad-launch-seen";
+            let seen = false;
+            try {
+                seen = sessionStorage.getItem(key) === "1";
+                sessionStorage.setItem(key, "1");
+            } catch {}
+            const internal = document.referrer && new URL(document.referrer).origin === location.origin;
+            const historyReturn = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+            if (seen || internal || historyReturn) return;
+            document.documentElement.classList.add("skawad-launch");
+            window.addEventListener("load", () => {
+                document.getElementById("launch-splash").setAttribute("aria-hidden", "true");
+                document.documentElement.classList.add("skawad-ready");
+            }, { once: true });
+        })();
+    </script>
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="style.css">
 </head>
 <body class="home">
+    <div id="launch-splash" class="launch-splash">
+        <div class="launch-identity">
+            <div class="launch-crest-frame">
+                <img class="launch-crest" src="school-logo.png" width="3375" height="4219" alt="Lencana SK Kampung Jawa 2">
+            </div>
+            <p class="launch-title">SKAWAD</p>
+            <p class="launch-school">SK Kampung Jawa 2</p>
+            <p class="launch-status" role="status"><span class="loading-ring" aria-hidden="true"></span>Memuatkan...</p>
+        </div>
+        <div class="imrax-brand">
+            <span class="imrax-brand-caption">Powered by</span>
+            <span class="imrax-brand-name"><strong>IMRA<span class="imrax-brand-accent">X</span></strong> Core X1</span>
+        </div>
+    </div>
     <svg class="home-icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <clipPath id="home-crest-outline" clipPathUnits="objectBoundingBox">
             <path d="M0.50125 0.20200 L0.51500 0.20500 L0.57000 0.26000 L0.59625 0.28100 L0.62625 0.29900 L0.63875 0.30400 L0.66625 0.31000 L0.69250 0.30900 L0.71750 0.30200 L0.72750 0.30200 L0.74000 0.30700 L0.75125 0.32000 L0.75375 0.34800 L0.75000 0.40200 L0.74750 0.40500 L0.74375 0.44000 L0.74125 0.44300 L0.73125 0.49100 L0.71750 0.53200 L0.71375 0.53600 L0.70250 0.56400 L0.68875 0.58900 L0.67375 0.60900 L0.67500 0.61600 L0.70125 0.62500 L0.71875 0.62800 L0.73750 0.63600 L0.74375 0.64300 L0.74375 0.64700 L0.73625 0.65700 L0.69750 0.67600 L0.66000 0.70300 L0.58125 0.77700 L0.56125 0.78600 L0.53250 0.79500 L0.52250 0.79500 L0.51375 0.79800 L0.49500 0.79800 L0.45875 0.79500 L0.42500 0.78500 L0.40750 0.77700 L0.34875 0.72500 L0.34625 0.72500 L0.31000 0.69600 L0.28250 0.67800 L0.27625 0.67600 L0.27000 0.67000 L0.26500 0.66900 L0.24000 0.65000 L0.23875 0.63900 L0.24375 0.63300 L0.26500 0.62500 L0.27125 0.62500 L0.28625 0.62000 L0.30625 0.61000 L0.30250 0.59700 L0.29125 0.58100 L0.28875 0.57100 L0.27625 0.54700 L0.25750 0.48400 L0.24875 0.42700 L0.24750 0.39200 L0.24500 0.38900 L0.24500 0.31200 L0.25125 0.30400 L0.26250 0.30000 L0.27625 0.30000 L0.30500 0.31000 L0.32000 0.31000 L0.34875 0.30300 L0.36375 0.29700 L0.39000 0.28400 L0.39875 0.27700 L0.41000 0.27200 L0.42125 0.26200 L0.42750 0.26000 L0.45875 0.23500 L0.46500 0.22700 L0.47125 0.22400 L0.48375 0.20900 L0.50125 0.20200 Z"/>
@@ -74,6 +106,17 @@
             <path d="m16 22 2 2 4-4m-6 10 2 2 4-4" fill="none" stroke="#209d53" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M25 22h7m-7 8h7m-7 6h7" stroke="#277ad0" stroke-width="2" stroke-linecap="round"/>
         </symbol>
+        <symbol id="icon-staff-presence" viewBox="0 0 48 48">
+            <circle cx="22" cy="15" r="8" fill="#1583ed"/>
+            <path d="M6 38a16 16 0 0 1 32 0v3H6Z" fill="#0756b6"/>
+            <circle cx="36" cy="33" r="9" fill="#f8fbff"/>
+            <path d="m32 33 3 3 5-6" fill="none" stroke="#209d53" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+        <symbol id="icon-teacher-portal" viewBox="0 0 48 48">
+            <path d="M6 13a4 4 0 0 1 4-4h10l4 4h14a4 4 0 0 1 4 4v19a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4Z" fill="#0756b6"/>
+            <path d="M14 19h17l4 4v13H14Z" fill="#f8fbff"/>
+            <path d="M31 19v5h4m-16 3h10m-10 5h10" fill="none" stroke="#277ad0" stroke-width="2" stroke-linecap="round"/>
+        </symbol>
     </svg>
 
     <header class="home-header">
@@ -108,6 +151,8 @@
 
         <nav class="home-menu" aria-label="Menu sekolah">
             <a class="home-card menu-link" href="pengumuman.html">
+                <span id="announcement-badge" class="home-notification" aria-hidden="true" hidden></span>
+                <span id="announcement-unread-label" class="announcement-sr-only"></span>
                 <span class="home-icon home-icon-pink"><svg aria-hidden="true"><use href="#icon-megaphone"/></svg></span>
                 <span class="home-card-copy"><strong>Pengumuman</strong><span>Berita dan makluman terkini</span></span>
                 <svg class="home-chevron" aria-hidden="true"><use href="#icon-chevron"/></svg>
@@ -117,12 +162,22 @@
                 <span class="home-card-copy"><strong>Takwim Sekolah</strong><span>Aktiviti dan acara sekolah</span></span>
                 <svg class="home-chevron" aria-hidden="true"><use href="#icon-chevron"/></svg>
             </a>
-            <a class="home-card menu-link" href="akademik.html">
+            <a class="home-card menu-link" href="kehadiran.html">
+                <span class="home-icon"><svg aria-hidden="true"><use href="#icon-clipboard"/></svg></span>
+                <span class="home-card-copy"><strong>Kehadiran Murid</strong><span>Rekod kehadiran murid</span></span>
+                <svg class="home-chevron" aria-hidden="true"><use href="#icon-chevron"/></svg>
+            </a>
+            <a class="home-card menu-link" href="keberadaan-guru.html" data-module="keberadaanGuru">
+                <span class="home-icon"><svg aria-hidden="true"><use href="#icon-staff-presence"/></svg></span>
+                <span class="home-card-copy"><strong>Keberadaan Guru</strong><span>Rekod dan semak keberadaan</span></span>
+                <svg class="home-chevron" aria-hidden="true"><use href="#icon-chevron"/></svg>
+            </a>
+            <a class="home-card menu-link" href="akademik.html" data-module="akademik">
                 <span class="home-icon"><svg aria-hidden="true"><use href="#icon-book"/></svg></span>
                 <span class="home-card-copy"><strong>Akademik</strong><span>Pembelajaran dan sumber</span></span>
                 <svg class="home-chevron" aria-hidden="true"><use href="#icon-chevron"/></svg>
             </a>
-            <a class="home-card menu-link" href="kokurikulum.html">
+            <a class="home-card menu-link" href="kokurikulum.html" data-module="kokurikulum">
                 <span class="home-icon home-icon-purple"><svg aria-hidden="true"><use href="#icon-trophy"/></svg></span>
                 <span class="home-card-copy"><strong>Kokurikulum</strong><span>Sukan, kelab dan persatuan</span></span>
                 <svg class="home-chevron" aria-hidden="true"><use href="#icon-chevron"/></svg>
@@ -132,20 +187,41 @@
                 <span class="home-card-copy"><strong>Info Sekolah</strong><span>Profil, visi dan misi sekolah</span></span>
                 <svg class="home-chevron" aria-hidden="true"><use href="#icon-chevron"/></svg>
             </a>
-            <a class="home-card menu-link" href="hubungi.html">
+            <a class="home-card menu-link" href="hubungi.html" data-module="hubungi">
                 <span class="home-icon home-icon-green"><svg aria-hidden="true"><use href="#icon-phone"/></svg></span>
                 <span class="home-card-copy"><strong>Hubungi</strong><span>Maklumat dan saluran rasmi</span></span>
                 <svg class="home-chevron" aria-hidden="true"><use href="#icon-chevron"/></svg>
             </a>
-            <a class="home-card home-card-attendance menu-link" href="kehadiran.html">
-                <span class="home-icon"><svg aria-hidden="true"><use href="#icon-clipboard"/></svg></span>
-                <span class="home-card-copy"><strong>Kehadiran</strong><span>Rekod kehadiran murid</span></span>
+            <a class="home-card menu-link" href="portal-guru/">
+                <span class="home-icon"><svg aria-hidden="true"><use href="#icon-teacher-portal"/></svg></span>
+                <span class="home-card-copy"><strong>Portal Guru</strong><span>Urus dokumen sekolah · Log masuk</span></span>
                 <svg class="home-chevron" aria-hidden="true"><use href="#icon-chevron"/></svg>
             </a>
         </nav>
+        <script>
+            (() => {
+                // Set a module to true to restore its homepage navigation.
+                const homepageFeatures = {
+                    akademik: false,
+                    kokurikulum: false,
+                    hubungi: false,
+                    keberadaanGuru: true
+                };
+                const cards = [...document.querySelectorAll(".home-menu > .home-card")];
+                const visible = cards.filter(card => {
+                    card.hidden = homepageFeatures[card.dataset.module] === false;
+                    return !card.hidden;
+                });
+                if (visible.length % 2 === 1) visible.at(-1).classList.add("home-card-full-row");
+            })();
+        </script>
     </main>
 
     <footer class="home-footer">
+        <div class="imrax-brand">
+            <span class="imrax-brand-caption">Powered by</span>
+            <span class="imrax-brand-name"><strong>IMRA<span class="imrax-brand-accent">X</span></strong> Core X1</span>
+        </div>
         <svg class="home-wave" viewBox="0 0 1200 92" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0 0c175 57 336 92 519 82 246-13 438-73 681-77v87H0Z" fill="#8ed0ff"/>
             <path d="M0 42c201 39 366 50 529 43 246-11 423-73 671-26v33H0Z" fill="#0758af"/>
@@ -153,7 +229,25 @@
         </svg>
     </footer>
 
+    <script src="data.js"></script>
+    <script src="knowledge.js"></script>
+    <script src="announcement-notifications.js"></script>
     <script>
+        (() => {
+            const badge = document.getElementById("announcement-badge");
+            const label = document.getElementById("announcement-unread-label");
+            function refreshBadge() {
+                const read = announcementNotifications.read();
+                const unread = announcementNotifications.groups(announcementNotifications.published(schoolData.announcements))
+                    .filter(group => !read.has(group.id)).length;
+                badge.hidden = unread === 0;
+                badge.textContent = unread > 99 ? "99+" : String(unread);
+                label.textContent = unread ? unread + " pengumuman belum dibaca" : "";
+            }
+            refreshBadge();
+            window.addEventListener("pageshow", refreshBadge);
+            window.addEventListener("storage", event => { if (announcementNotifications.watches(event.key)) refreshBadge(); });
+        })();
         if ("serviceWorker" in navigator) {
             window.addEventListener("load", function () {
                 navigator.serviceWorker.register("./sw.js")

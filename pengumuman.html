@@ -58,9 +58,14 @@
             <div id="draftList" class="announcements-grid"></div>
         </section>
     </main>
+    <footer class="imrax-brand">
+        <span class="imrax-brand-caption">Powered by</span>
+        <span class="imrax-brand-name"><strong>IMRA<span class="imrax-brand-accent">X</span></strong> Core X1</span>
+    </footer>
 
     <script src="data.js"></script>
     <script src="knowledge.js"></script>
+    <script src="announcement-notifications.js"></script>
     <script>
         function textElement(tag, text, className) {
             const element = document.createElement(tag);
@@ -70,22 +75,7 @@
         }
 
         function groupAnnouncements(items) {
-            const groups = new Map();
-            const normalize = value => value.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
-            for (const item of items) {
-                const dates = schoolDateRange(item.date);
-                const period = dates ? dates.start + "/" + dates.end : normalize(item.date);
-                const title = normalize(item.title);
-                const message = normalize(item.message);
-                const key = JSON.stringify([period, item.eventId || null, item.eventId ? null : title,
-                    item.eventId ? null : message]);
-                const group = groups.get(key) || { dates, records: [] };
-                if (!group.records.some(record => normalize(record.message) === message)) {
-                    group.records.push(item);
-                }
-                groups.set(key, group);
-            }
-            return groups.values();
+            return announcementNotifications.groups(items);
         }
 
         function hasExpiredEvent({ dates, records }, today) {
@@ -93,7 +83,7 @@
             return !!(records[0].eventId && dates && dates.end < today);
         }
 
-        function makeCard(group, today, isDraft = false) {
+        function makeCard(group, today, isDraft = false, seen = announcementNotifications.read()) {
             const { dates, records } = group;
             const [first, ...related] = records;
             const card = document.createElement("article");
@@ -101,10 +91,12 @@
             const title = textElement(isDraft ? "h3" : "h4", first.title, "announcement-title");
             const meta = document.createElement("div");
             meta.className = "announcement-meta";
-            const date = textElement(dates && dates.start === dates.end ? "time" : "span", first.date);
-            if (date.tagName === "TIME") date.dateTime = dates.start;
-            meta.append(date, textElement("span", [...new Set(records.map(item => item.category))].join(" · "),
-                "announcement-category"));
+            const timestamp = first.publishedAt && new Date(first.publishedAt);
+            const date = textElement(timestamp || dates && dates.start === dates.end ? "time" : "span",
+                timestamp ? malaysiaPublicationTime.format(timestamp) : first.date);
+            if (date.tagName === "TIME") date.dateTime = first.publishedAt || dates.start;
+            meta.append(date);
+            if (first.localDemo) meta.append(textElement("span", "Demo tempatan", "announcement-unread-label"));
             card.append(title, meta);
 
             const pastEvent = !isDraft && hasExpiredEvent(group, today);
@@ -122,16 +114,71 @@
                 note.append(textElement("h5", item.title), textElement("p", item.message));
                 originalCopy.append(note);
             }
-            card.append(originalCopy);
+            if (first.attachments?.length) {
+                const links = document.createElement("ul");
+                links.className = "announcement-attachments";
+                first.attachments.forEach((filename,index) => {
+                    const item = document.createElement("li");
+                    const download = textElement("button", filename, "portal-button");
+                    download.type = "button";
+                    download.setAttribute("aria-label", "Muat turun " + filename);
+                    const status = textElement("p", "");
+                    status.setAttribute("role", "status");
+                    download.addEventListener("click", async () => {
+                        try {
+                            const file = await announcementNotifications.attachment(first.id,index);
+                            if (!file) throw Error("Lampiran tidak tersedia.");
+                            const url = URL.createObjectURL(file);
+                            const link = document.createElement("a");
+                            link.href = url;
+                            link.download = filename;
+                            link.click();
+                            setTimeout(() => URL.revokeObjectURL(url),1000);
+                        } catch { status.textContent = "Lampiran tidak tersedia dalam pelayar ini."; }
+                    });
+                    item.append(download,status);
+                    links.append(item);
+                });
+                originalCopy.append(links);
+            }
+            if (isDraft) {
+                card.append(originalCopy);
+                return card;
+            }
+            card.dataset.announcementId = group.id;
+            const detail = document.createElement("details");
+            const summary = textElement("summary", "Buka pengumuman", "announcement-open");
+            const unread = textElement("span", "Belum dibaca", "announcement-unread-label");
+            function showReadState() {
+                const isUnread = !seen.has(group.id);
+                card.classList.toggle("announcement-unread", isUnread);
+                unread.hidden = !isUnread;
+            }
+            showReadState();
+            meta.append(unread);
+            detail.append(summary, originalCopy);
+            detail.addEventListener("toggle", () => {
+                summary.textContent = detail.open ? "Tutup pengumuman" : "Buka pengumuman";
+                if (!detail.open) return;
+                announcementNotifications.markRead(group.id);
+                seen.add(group.id);
+                showReadState();
+            });
+            card.append(detail);
             return card;
         }
 
         function renderPublishedAnnouncements(items, today) {
             const current = document.createDocumentFragment();
             const archive = document.createDocumentFragment();
+            const openIds = new Set([...document.querySelectorAll("[data-announcement-id]:has(details[open])")]
+                .map(card => card.dataset.announcementId));
+            const seen = announcementNotifications.read();
             for (const group of groupAnnouncements(items)) {
                 const list = hasExpiredEvent(group, today) ? archive : current;
-                list.append(makeCard(group, today));
+                const card = makeCard(group, today, false, seen);
+                if (openIds.has(group.id)) card.querySelector("details").open = true;
+                list.append(card);
             }
             document.getElementById("current-empty").hidden = !!current.childElementCount;
             document.getElementById("archive-empty").hidden = !!archive.childElementCount;
@@ -141,8 +188,10 @@
 
         const dateInMalaysia = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kuala_Lumpur",
             year: "numeric", month: "2-digit", day: "2-digit" });
+        const malaysiaPublicationTime = new Intl.DateTimeFormat("ms-MY", { timeZone: "Asia/Kuala_Lumpur",
+            dateStyle: "medium", timeStyle: "short" });
         function refreshPublishedAnnouncements() {
-            renderPublishedAnnouncements(schoolData.announcements, dateInMalaysia.format(new Date()));
+            renderPublishedAnnouncements(announcementNotifications.published(schoolData.announcements), dateInMalaysia.format(new Date()));
         }
         refreshPublishedAnnouncements();
         window.addEventListener("pageshow", event => {
@@ -150,6 +199,9 @@
         });
         document.addEventListener("visibilitychange", () => {
             if (!document.hidden) refreshPublishedAnnouncements();
+        });
+        window.addEventListener("storage", event => {
+            if (announcementNotifications.watches(event.key)) refreshPublishedAnnouncements();
         });
 
         // Browser drafts remain separate from the school's published records.

@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "skawad-ai-v20";
+const CACHE_NAME = "skawad-ai-v23-presentation";
 
 const FILES_TO_CACHE = [
     "./",
@@ -17,12 +17,16 @@ const FILES_TO_CACHE = [
     "./tahun6.html",
     "./style.css",
     "./data.js",
+    "./announcement-notifications.js",
     "./knowledge.js",
     "./chatbot.js",
     "./akademik.html",
     "./tahun2.html",
     "./bm-tahun2.html",
     "./kehadiran.html",
+    "./keberadaan-guru.html",
+    "./keberadaan-guru.css",
+    "./keberadaan-guru.js",
     "./attendance.js",
     "./attendance.css",
     "./manifest.json",
@@ -34,7 +38,9 @@ const FILES_TO_CACHE = [
 self.addEventListener("install", (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
-            return cache.addAll(FILES_TO_CACHE);
+            return cache.addAll(FILES_TO_CACHE.map(path =>
+                new Request(new URL(path, self.location.href), { credentials: "omit" })
+            ));
         })
     );
     self.skipWaiting();
@@ -54,8 +60,9 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-    if (event.request.method !== "GET") return;
-    // Only explicitly public files receive offline handling. Never cache admin.html.
+    if (event.request.method !== "GET" || event.request.headers?.has("Authorization")) return;
+    // Portal routes may redirect to staff sign-in on the local server.
+    // Leave them and all document APIs outside the public cache.
     const publicURLs = FILES_TO_CACHE.map(path => new URL(path, self.location.href).href);
     if (!publicURLs.includes(event.request.url)) return;
 

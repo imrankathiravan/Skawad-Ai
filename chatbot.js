@@ -1,5 +1,5 @@
 /* Deterministic, offline assistant. Conversation state lives only in this page. */
-function createSchoolAssistant({ now = () => new Date() } = {}) {
+function createSchoolAssistant({ now = () => new Date(), showSources = true } = {}) {
     let context = null;
     let language = "ms";
     const normalize = value => String(value).normalize("NFKC").toLowerCase()
@@ -10,8 +10,8 @@ function createSchoolAssistant({ now = () => new Date() } = {}) {
         "Maklumat ini belum tersedia dalam sistem SKAWAD AI.",
         "This information is not available in SKAWAD AI.",
         "இந்தத் தகவல் SKAWAD AI அமைப்பில் இன்னும் கிடைக்கவில்லை.");
-    const cite = (reply, ...paths) => reply + "\n\n" + choose("Sumber: ", "Source: ", "ஆதாரம்: ") +
-        paths.map(path => schoolKnowledge.sources[path]).join(" · ") + ".";
+    const cite = (reply, ...paths) => showSources ? reply + "\n\n" + choose("Sumber: ", "Source: ", "ஆதாரம்: ") +
+        paths.map(path => schoolKnowledge.sources[path]).join(" · ") + "." : reply;
     const today = () => {
         const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kuala_Lumpur", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now());
         const value = type => parts.find(part => part.type === type).value;
@@ -113,7 +113,7 @@ function createSchoolAssistant({ now = () => new Date() } = {}) {
 }
 
 if (typeof document !== "undefined" && document.getElementById("chatForm")) {
-    const assistant = createSchoolAssistant();
+    const assistant = createSchoolAssistant({ showSources: false });
     const form = document.getElementById("chatForm");
     const input = document.getElementById("userInput");
     const messages = document.getElementById("chatMessages");
