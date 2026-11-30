@@ -109,7 +109,7 @@ function createSchoolAssistant({ now = () => new Date(), showSources = true } = 
         return cite(choose("Bahasa Melayu Tahun 2: ", "Year 2 Bahasa Melayu: ", "ஆண்டு 2 Bahasa Melayu: ") +
             lesson.topic + ".\n" + lesson.definition + choose("\nContoh: ", "\nExamples: ", "\nஎடுத்துக்காட்டுகள்: ") + lesson.examples + ".", lesson.source);
     }
-    return { answer };
+    return { answer, hasContext: () => !!context, clearContext: () => { context = null; } };
 }
 
 if (typeof document !== "undefined" && document.getElementById("chatForm")) {
@@ -120,6 +120,7 @@ if (typeof document !== "undefined" && document.getElementById("chatForm")) {
     const suggestions = document.querySelector(".suggested-questions");
     const viewport = window.visualViewport;
     const scrollToLatest = () => { messages.scrollTop = messages.scrollHeight; };
+    let previousKnowledge = null;
 
     // On mobile, the keyboard can resize or pan the visual viewport only.
     if (viewport && document.body.classList.contains("chat-page")) {
@@ -151,7 +152,26 @@ if (typeof document !== "undefined" && document.getElementById("chatForm")) {
         }
         addMessage(question, "user");
         input.value = "";
-        addMessage(assistant.answer(question), "bot");
+        const publicKnowledge = window.skawadOfflineKnowledge;
+        const explicitLessonYear = /^(?:tahun|year|darjah|grade|standard)\s*[1-6][?!.\s]*$/i.test(question);
+        const legacyFollowUp = !previousKnowledge && assistant.hasContext() && publicKnowledge?.isShortFollowUp(question);
+        const knowledge = explicitLessonYear || legacyFollowUp ? null : publicKnowledge?.answer(question, previousKnowledge);
+        if (knowledge?.clarification || knowledge?.matches?.length) {
+            const answers = knowledge.matches?.[0]?.calendar ? knowledge.matches : knowledge.matches?.slice(0,1);
+            previousKnowledge = knowledge.context || answers?.[0]?.context || null;
+            let response = knowledge.clarification || answers.map(answer=>answer.content).join("\n\n");
+            if (answers?.[0]?.reference === 'Konteks sekolah') {
+                const builtIn = assistant.answer(question);
+                if (!/belum tersedia|not available|இன்னும் கிடைக்கவில்லை/i.test(builtIn)) response = builtIn;
+            } else assistant.clearContext();
+            addMessage(response, "bot");
+        } else {
+            previousKnowledge = null;
+            const unavailable = /\p{Script=Tamil}/u.test(question) ? "இந்தத் தகவல் SKAWAD AI அமைப்பில் இன்னும் கிடைக்கவில்லை." :
+                /\b(?:who|what|where|when|how|which|does|is|private)\b/i.test(question) ?
+                    "This information is not available in SKAWAD AI." : "Maklumat ini belum tersedia dalam sistem SKAWAD AI.";
+            addMessage(knowledge?.withheld ? unavailable : assistant.answer(question), "bot");
+        }
         scrollToLatest();
     });
     window.askSuggestion = question => { input.value = question; form.requestSubmit(); };

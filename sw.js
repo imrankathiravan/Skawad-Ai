@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "skawad-ai-v23-presentation";
+const CACHE_NAME = "skawad-ai-v24";
 
 const FILES_TO_CACHE = [
     "./",
@@ -20,6 +20,15 @@ const FILES_TO_CACHE = [
     "./announcement-notifications.js",
     "./knowledge.js",
     "./chatbot.js",
+    "./offline/boot.js",
+    "./offline/public-knowledge.js",
+    "./offline/knowledge-resolver.js",
+    "./offline/retrieval.js",
+    "./offline/composition.js",
+    "./offline/school-context.js",
+    "./offline/record-queries.js",
+    "./offline/schedule.js",
+    "./offline/school-facts.js",
     "./akademik.html",
     "./tahun2.html",
     "./bm-tahun2.html",
