@@ -18,7 +18,7 @@ const announcementNotifications = (() => {
             typeof item.publishedAt === "string" && Number.isFinite(Date.parse(item.publishedAt))).map(item => ({
             id: item.id, title: item.title, date: item.date, message: item.message,
             attachments: Array.isArray(item.attachments) ? item.attachments.filter(name => typeof name === "string" && allowed.test(name)) : [],
-            publishedAt: item.publishedAt, localDemo: true
+            publishedAt: item.publishedAt, revision: typeof item.revision === "string" ? item.revision : null, localDemo: true
         }))];
     }
 
@@ -28,7 +28,7 @@ const announcementNotifications = (() => {
             const dates = isoDate(item.date) ? { start: item.date, end: item.date } : schoolDateRange(item.date);
             const period = dates ? dates.start + "/" + dates.end : normalize(item.date);
             const message = normalize(item.message);
-            const key = JSON.stringify(item.localDemo ? ["local", item.id] : [
+            const key = JSON.stringify(item.localDemo ? (item.revision ? ["local", item.id, item.revision] : ["local", item.id]) : [
                 period, item.eventId || null, item.eventId ? null : normalize(item.title), item.eventId ? null : message
             ]);
             const group = grouped.get(key) || { id: key, dates, records: [], latest: item.publishedAt || dates?.start || "" };
@@ -77,5 +77,17 @@ const announcementNotifications = (() => {
     async function attachment(id, index) {
         return (await attachmentStore("readonly", store => store.get(id)))?.[index];
     }
-    return { published, groups, read, markRead, publish, attachment, watches: key => key === publishedKey || key === readKey || key === null };
+    function revise(original, changes) {
+        const rows=load(publishedKey);
+        const row=rows.find(item=>item.id===original.id);
+        if (!row || row.title!==original.title || row.message!==original.message ||
+            row.publishedAt!==original.publishedAt || (row.revision||null)!==(original.revision||null)) {
+            throw Error("Pengumuman sudah berubah. Semak pengumuman terkini sebelum mengemas kini.");
+        }
+        const updated={...row,...changes,revision:crypto.randomUUID()};
+        if (!valid(updated) || !Number.isFinite(Date.parse(updated.publishedAt))) throw Error("Pengumuman tidak sah.");
+        localStorage.setItem(publishedKey,JSON.stringify([updated,...rows.filter(item=>item.id!==row.id)]));
+        return updated;
+    }
+    return { published, groups, read, markRead, publish, revise, attachment, watches: key => key === publishedKey || key === readKey || key === null };
 })();

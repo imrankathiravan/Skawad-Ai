@@ -1,9 +1,9 @@
 const vocabulary = {
     bila: 'bile bla bilaa when bilakah', tarikh: 'tarkh tariah date dates',
-    sekolah: 'skolah sklh school schools schooling persekolahan persekolah sekola',
-    mula: 'mule bermula bermule bermul bermulah bukak buka start starts starting begin begins beginning reopen reopens reopening commencement',
+    sekolah: 'skolah sklh school schools schooling persekolahan persekolah sekola bersekolah',
+    mula: 'mule bermula bermulanya bermule bermul bermulah permulaan bukak buka dibuka dibukak pembukaan start starts starting begin begins beginning reopen reopens reopening opens open commence commencement',
     sesi: 'session sessions', penggal: 'term semester', kumpulan: 'group kumpuln',
-    cuti: 'holiday holidays break vacation coti cuty', lokasi: 'location venue tempat where',
+    cuti: 'holiday holidays break vacation coti cuty bercuti', lokasi: 'location venue tempat where',
     yuran: 'fee fees cost bayaran', bengkel: 'workshop workshops',
     latihan: 'practice training', kelab: 'club clubs', panduan: 'guide manual',
     peraturan: 'rules regulations tatacara prosedur procedure polisi policy pekeliling circular',
@@ -14,13 +14,13 @@ const vocabulary = {
     pagi: 'morning pg', petang: 'afternoon ptg', elektrik: 'electricity', air: 'water',
     bekalan: 'bekal pembekal membekalkan supplies supplier supply',
     asrama: 'hostel dormitory', kelas: 'classes class',
-    tahun: 'year', jumlah: 'bilangan count total', beroperasi: 'operate operated operating operasi',
+    tahun: 'year', jumlah: 'bilangan count total headcount', beroperasi: 'operate operated operating operasi',
     lencana: 'logo crest emblem lambang', warna: 'colour color', merah: 'red', hijau: 'green',
     maksud: 'makna maksudnya represent represents means melambangkan',
     siapa: 'siapakah sape sapa sapakah who', biru: 'blue',
     visi: 'vision', moto: 'motto', bantuan: 'aid', bandar: 'urban',
     bulan: 'month months bln', mesyuarat: 'meeting meetings', kurikulum: 'curriculum',
-    teknik: 'skills', belajar: 'study', berapa: 'brp brapa',
+    teknik: 'skills', belajar: 'study', berapa: 'brp brapa berapakah brapakah',
     besar: 'besr', mantan: 'bekas former', baharu: 'baru new',
     pentadbiran: 'administration administrative pentadbran pentadbir',
     penolong: 'pnolong penolng', kanan: 'kanann',
@@ -47,14 +47,18 @@ export function nearToken(a, b) {
 
 export function normalizeQuestion(text) {
     const normalized = text.normalize('NFKC').toLowerCase()
-        .replace(/\b(?:back to school|first day (?:of|at) school)\b/g, 'mula sekolah')
+        .replace(/\b(?:back to school|first day (?:of|at) school|hari pertama bersekolah|kembali ke sekolah)\b/g, 'mula sekolah')
+        .replace(/\b(?:first|one|1st) term\b/g,'penggal 1')
+        .replace(/\b(?:second|two|2nd) term\b/g,'penggal 2')
+        .replace(/\bhari pertama penggal\b/g,'mula penggal')
+        .replace(/\b(?:how many|number of)\s+(?=(?:school\s+)?teachers?\b)/g,'jumlah ')
         .replace(/\b(?:di|kat|dekat)\s*mana(?:kah)?\b/g, 'lokasi')
         .replace(/\b(?:mid[- ]?year|pertengahan sekolah|tengah tahun)\b/g, 'pertengahan tahun')
         .replace(/\byear[- ]end\b/g, 'akhir tahun');
     const phrases = normalized
         .replace(/\b(?:pk|gpk)\s*1\b/g, 'penolong kanan pentadbiran')
         .replace(/\b(?:pk|gpk|assistant head\s?teacher|deputy head\s?teacher|assistant principal|vice principal)\b/g,'penolong kanan')
-        .replace(/\b(?:gurubesar|headteacher|head teacher|school principal|principal|headship|gb)\b/g, 'guru besar')
+        .replace(/\b(?:gurubesar|headteacher|head teacher|school principal|principal|headship|gb|pengetua sekolah rendah|cikgu besar)\b/g, 'guru besar')
         .replace(/\b(?:hal ehwal murid|student affairs)\b/g,'hem')
         .replace(/\b(?:pendidikan khas|special education)\b/g,'ppki')
         .replace(/\b(?:kokurikulum|ko kurikulum|co curriculum|co curricular)\b/g,'kokurikulum')
@@ -62,8 +66,12 @@ export function normalizeQuestion(text) {
         .replace(/\b(?:district education office|pejabat pendidikan daerah)\b/g, 'ppd')
         .replace(/\b(?:state constituency|dewan undangan negeri)\b/g, 'dun')
         .replace(/\b(?:cogan kata|kata cogan)\b/g, 'moto')
-        .replace(/\b(?:kategori lokasi|kategori kawasan|classified urban or rural|dikategorikan sebagai bandar atau luar bandar)\b/g, 'klasifikasi lokasi');
-    return tokens(phrases).map(word => {
+        .replace(/\b(?:kategori lokasi|kategori kawasan|classified urban or rural|dikategorikan sebagai bandar atau luar bandar)\b/g, 'klasifikasi lokasi')
+        .replace(/^masa sesi (?=20\d{2}\b)/,'sesi ')
+        .replace(/\b(?:kod pengenalan|identifier code) sekolah\b/g,'kod sekolah')
+        .replace(/\bidentifier code\b/g,'kod')
+        .replace(/\bkod pengenalan sekolah\b/g,'kod sekolah');
+    let result = tokens(phrases).map(word => {
         if (aliases.has(word)) return aliases.get(word);
         if (word.length < 5) return word;
         const candidates = new Set();
@@ -71,8 +79,23 @@ export function normalizeQuestion(text) {
             if (word[0] === variant[0] && nearToken(word, variant)) candidates.add(canonical);
         }
         return candidates.size === 1 ? candidates.values().next().value : word;
-    }).join(' ').replace(/\bpenggal (?:pertama|satu)\b/g,'penggal 1')
-        .replace(/\bpenggal (?:kedua|dua)\b/g,'penggal 2');
+    }).join(' ').replace(/\bpenggal (?:pertama|satu|first|one)\b/g,'penggal 1')
+        .replace(/\bpenggal (?:kedua|dua|second|two)\b/g,'penggal 2');
+    if (/\bguru\b/.test(result) && /\b(?:berapa|jumlah|seramai|headcount)\b/.test(result) &&
+        !/\b(?:besar|kanan|bertugas|kelas|sesi|pagi|petang|absen|hadir|kehadiran|gaji|umur)\b/.test(result)) {
+        result=result.replace(/\b(?:berapa|seramai|ramai|orang|keseluruhan|semuanya|headcount)\b/g,' ')
+            .replace(/\s+/g,' ').trim();
+        if (!/\bjumlah\b/.test(result)) result='jumlah '+result;
+    }
+    if (/\bguru besar\b/.test(result) && !/\b(?:alamat|lokasi|gaji|umur|telefon|jawatan lain|tugas|kelayakan)\b/.test(result)) {
+        if (/\b(?:terdahulu|sebelum ini|sebelum yang baharu|previously served|dahulu)\b/.test(result)) result+=' mantan';
+        result=result.replace(/\b(?:yang memegang jawatan|yang jadi|is there|in the|post today|previously served as|served as|status jawatan|yet|buat masa ini|terdahulu|sebelum ini|sebelum yang baharu)\b/g,' ')
+            .replace(/\s+/g,' ').trim();
+    }
+    if (/\bguru bertugas\b/.test(result) && /\b(?:masa|pukul|waktu|jam)\b/.test(result)) {
+        result=result.replace(/\b(?:kena|perlu) (?:hadir|lapor diri)\b/g,' ').replace(/\s+/g,' ').trim();
+    }
+    return result;
 }
 
 export function keywords(text) {

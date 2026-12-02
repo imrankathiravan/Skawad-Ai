@@ -1,0 +1,13 @@
+.action-demo-note { margin: .35rem .75rem; padding: .5rem .7rem; border-radius: .75rem; background: #e4efff; color: #102d52; font-size: .82rem; }
+.action-confirmation dl { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: .35rem .75rem; margin: .65rem 0; }
+.action-confirmation dt { font-weight: 700; }
+.action-confirmation dd { margin: 0; overflow-wrap: anywhere; }
+.action-confirmation button { background: #124a96; color: white; border: 0; border-radius: .6rem; padding: .55rem .7rem; margin: .2rem .35rem .2rem 0; min-height: 44px; font: inherit; cursor: pointer; }
+.action-confirmation button + button { background: #e2ecfa; color: #102d52; }
+.action-confirmation button:disabled { opacity: .6; cursor: default; }
+.action-confirmation button:focus-visible, .action-confirmation a:focus-visible { outline: 2px solid #125fcb; outline-offset: 2px; }
+.announcement-action form { display: block; margin-top: .55rem; white-space: normal; }
+.announcement-action label { display: block; margin-bottom: .6rem; font-weight: 700; }
+.announcement-action input, .announcement-action textarea { box-sizing: border-box; display: block; width: 100%; margin-top: .25rem; border: 1px solid #5376a0; border-radius: .5rem; padding: .55rem; color: #102d52; font: inherit; font-weight: 400; }
+.announcement-action textarea { min-height: 6rem; resize: vertical; }
+.announcement-original { white-space: pre-wrap; padding: .5rem .65rem; border-left: 3px solid #5376a0; background: #eef4fd; }

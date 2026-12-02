@@ -1,4 +1,12 @@
-import documents from './public-knowledge.js';
+
+                import documents from './public-knowledge.js';
+                import {calendarKnowledge,publishedCalendar} from '../calendar-knowledge.js';
+                import {profileCount} from '../profile-counts.js';
+                const calendar=publishedCalendar(documents,schoolAnnouncementGroups(schoolKnowledge.calendar.events).flatMap(row=>{
+                    const dates=schoolDateRange(row.date);
+                    return dates?[{title:row.title,...dates}]:[];
+                }));
+            
 import { chunkText, createKnowledgeResolver, protectedKnowledgeQuestion } from './knowledge-resolver.js';
 import { followUp, keywords, normalizeQuestion } from './retrieval.js';
 import { intentFor } from './composition.js';
@@ -26,8 +34,8 @@ window.skawadOfflineKnowledge = {
     },
     answer(question,previous) {
         if ([question,previous?.question].some(text=>text&&protectedKnowledgeQuestion(text))) return {withheld:true};
-        const result=resolver.resolve(question,previous);
+        const result=calendarKnowledge(question,previous,calendar) || profileCount(question,previous,published) || resolver.resolve(question,previous);
         return result.matches.length||result.clarification ? result :
-            {...result,withheld:unsupportedCalendar.test(question)||(outsideVenue.test(question)&&activity.test(question))};
+            {...result,withheld:unsupportedCalendar.test(question)||/\bmula\b/.test(normalizeQuestion(question))&&/\b(?:sekolah|penggal|skawad)\b/.test(normalizeQuestion(question))||(outsideVenue.test(question)&&activity.test(question))};
     }
 };

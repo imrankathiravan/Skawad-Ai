@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#073b78">
     <title>Takwim Sekolah | SKAWAD AI</title>
     <link rel="stylesheet" href="style.css">
-</head>
+<link rel="stylesheet" href="action.css"></head>
 <body class="home announcements-page portal-page">
     <header class="announcements-header">
         <div class="home-shell announcements-header-content">
@@ -45,17 +45,6 @@
     </footer>
     <script src="data.js"></script>
     <script src="knowledge.js"></script>
-    <script>
-        const events = schoolAnnouncementGroups(schoolKnowledge.calendar.events);
-        const list = document.getElementById("calendar-events");
-        for (const event of events) {
-            const title = document.createElement("dt");
-            const dates = document.createElement("dd");
-            title.textContent = event.title;
-            dates.textContent = event.date;
-            list.append(title, dates);
-        }
-        document.getElementById("calendar-empty").hidden = events.length > 0;
-    </script>
+    <script type="module" src="official-calendar-page.js"></script>
 </body>
 </html>

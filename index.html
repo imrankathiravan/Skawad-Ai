@@ -26,7 +26,7 @@
     </script>
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="style.css">
-</head>
+<link rel="stylesheet" href="action.css"><script src="module-features.js"></script></head>
 <body class="home">
     <div id="launch-splash" class="launch-splash">
         <div class="launch-identity">
@@ -139,7 +139,7 @@
         </svg>
     </header>
 
-    <main class="home-shell home-main">
+    <main class="home-shell home-main"><p class="action-demo-note">Prototaip demonstrasi SKAWAD AI. Gunakan data rekaan sahaja. Identiti guru dan kuasa penerbitan belum disahkan. Rekod demo disimpan dalam pelayar ini.</p>
         <a class="home-chat" href="chat.html">
             <svg class="home-robot" aria-hidden="true"><use href="#icon-robot"/></svg>
             <span class="home-card-copy">
@@ -201,12 +201,7 @@
         <script>
             (() => {
                 // Set a module to true to restore its homepage navigation.
-                const homepageFeatures = {
-                    akademik: false,
-                    kokurikulum: false,
-                    hubungi: false,
-                    keberadaanGuru: true
-                };
+                const homepageFeatures = skawadModuleFeatures;
                 const cards = [...document.querySelectorAll(".home-menu > .home-card")];
                 const visible = cards.filter(card => {
                     card.hidden = homepageFeatures[card.dataset.module] === false;

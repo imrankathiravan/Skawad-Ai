@@ -1,5 +1,5 @@
 /* Deterministic, offline assistant. Conversation state lives only in this page. */
-function createSchoolAssistant({ now = () => new Date(), showSources = true } = {}) {
+function createSchoolAssistant({ now = () => new Date(), showSources = true, features = {} } = {}) {
     let context = null;
     let language = "ms";
     const normalize = value => String(value).normalize("NFKC").toLowerCase()
@@ -47,7 +47,7 @@ function createSchoolAssistant({ now = () => new Date(), showSources = true } = 
             has(q, ["alamat", "address", "telefon", "phone", "ic", "markah", "marks", "rekod", "records", "senarai", "list", "kehadiran", "attendance", "வருகை", "தொலைபேசி", "மதிப்பெண்", "முகவரி", "பட்டியல்"])) {
             context = null; return unavailable();
         }
-        if (has(q, ["hello", "hi", "hai", "salam", "வணக்கம்"])) return choose("Hai! Saya boleh bantu tentang sekolah, akademik, kokurikulum, PdPR, takwim dan pengumuman.", "Hello! Ask me about the school, academics, cocurricular activities, PdPR, calendar or announcements.", "வணக்கம்! பள்ளி மற்றும் அறிவிப்புகள் பற்றிக் கேளுங்கள்.");
+        if (has(q, ["hello", "hi", "hai", "salam", "வணக்கம்"])) return choose("Hai! Saya boleh bantu tentang sekolah, takwim dan pengumuman.", "Hello! Ask me about the school, calendar or announcements.", "பள்ளி, நாட்காட்டி அல்லது அறிவிப்புகள் பற்றிக் கேளுங்கள்.");
         if (has(q, ["thanks", "thank you", "terima kasih", "நன்றி"])) return choose("Sama-sama!", "You're welcome!", "நன்றி!");
         if (has(q, ["reset", "mula semula", "topik baru"])) { context = null; return choose("Baik, apakah soalan anda?", "What would you like to ask?", "உங்கள் கேள்வி என்ன?"); }
         let topic = null;
@@ -65,6 +65,8 @@ function createSchoolAssistant({ now = () => new Date(), showSources = true } = 
         const followup = has(q, ["bila", "when", "tarikh", "date", "maklumat lanjut", "tell me more", "more details", "contoh", "examples", "di mana", "where", "pukul", "time", "siapa", "who", "bagaimana", "how", "எப்போது", "எங்கே"])
             || /^(dan |and |what about |bagaimana pula )?(tahun |year )?[1-6]$/.test(q);
         if (!topic && followup && context) topic = context.topic;
+        const feature = {academic:'akademik',pdpr:'akademik',cocurricular:'kokurikulum',contact:'hubungi'}[topic];
+        if (feature && features[feature] === false) { context = null; return unavailable(); }
         if (!topic) { context = null; return unavailable(); }
         const previous = context;
         context = { topic };
@@ -113,7 +115,7 @@ function createSchoolAssistant({ now = () => new Date(), showSources = true } = 
 }
 
 if (typeof document !== "undefined" && document.getElementById("chatForm")) {
-    const assistant = createSchoolAssistant({ showSources: false });
+    const assistant = createSchoolAssistant({ showSources: false, features: skawadModuleFeatures });
     const form = document.getElementById("chatForm");
     const input = document.getElementById("userInput");
     const messages = document.getElementById("chatMessages");
@@ -152,10 +154,18 @@ if (typeof document !== "undefined" && document.getElementById("chatForm")) {
         }
         addMessage(question, "user");
         input.value = "";
-        const publicKnowledge = window.skawadOfflineKnowledge;
-        const explicitLessonYear = /^(?:tahun|year|darjah|grade|standard)\s*[1-6][?!.\s]*$/i.test(question);
-        const legacyFollowUp = !previousKnowledge && assistant.hasContext() && publicKnowledge?.isShortFollowUp(question);
-        const knowledge = explicitLessonYear || legacyFollowUp ? null : publicKnowledge?.answer(question, previousKnowledge);
+        
+                const publicKnowledge = window.skawadOfflineKnowledge;
+                const shared = window.skawadConversation;
+                if (shared) {
+                    const prior = shared.knowledge();
+                    previousKnowledge = prior?.value || null;
+                    if (!prior) assistant.clearContext();
+                }
+            
+        const inactiveGrade = skawadModuleFeatures.akademik === false &&
+            /^(?:tahun|year|darjah|grade|standard)\s*[1-6][?!.\s]*$/i.test(question);
+        const knowledge = inactiveGrade ? {withheld:true} : publicKnowledge?.answer(shared?.normalize(question) || question, previousKnowledge);
         if (knowledge?.clarification || knowledge?.matches?.length) {
             const answers = knowledge.matches?.[0]?.calendar ? knowledge.matches : knowledge.matches?.slice(0,1);
             previousKnowledge = knowledge.context || answers?.[0]?.context || null;
@@ -172,6 +182,7 @@ if (typeof document !== "undefined" && document.getElementById("chatForm")) {
                     "This information is not available in SKAWAD AI." : "Maklumat ini belum tersedia dalam sistem SKAWAD AI.";
             addMessage(knowledge?.withheld ? unavailable : assistant.answer(question), "bot");
         }
+        window.skawadConversation?.storeKnowledge(question, previousKnowledge, knowledge?.clarification);
         scrollToLatest();
     });
     window.askSuggestion = question => { input.value = question; form.requestSubmit(); };

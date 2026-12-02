@@ -34,8 +34,23 @@ const AttendanceDemo = (() => {
         const key=selection=>{validateSelection(selection);return `skawad-attendance-demo-v1:${selection.year}:${selection.classId}:${selection.date}`;};
         return Object.freeze({
             async load(selection) {const raw=storage.getItem(key(selection)); return raw===null ? null : validateRecord(JSON.parse(raw),selection);},
-            async save(selection, record) {const clean=validateRecord(record,selection); storage.setItem(key(selection),JSON.stringify(clean)); return clean;},
-            async remove(selection) {storage.removeItem(key(selection));}
+            
+            async save(selection, record, expected) {
+                const clean = validateRecord(record, selection);
+                const storageKey = key(selection);
+                return navigator.locks.request(storageKey, () => {
+                    const raw = storage.getItem(storageKey);
+                    const current = raw === null ? null : validateRecord(JSON.parse(raw), selection);
+                    if (expected !== undefined && JSON.stringify(current) !== JSON.stringify(expected)) {
+                        const error = new Error('Attendance changed since confirmation');
+                        error.code = 'ATTENDANCE_CHANGED';
+                        throw error;
+                    }
+                    storage.setItem(storageKey, JSON.stringify(clean));
+                    return clean;
+                });
+            },
+            async remove(selection) {const name=key(selection); return navigator.locks.request(name, () => storage.removeItem(name));}
         });
     }
     return Object.freeze({statuses,classes,roster,calculate,validateSelection,validateRecord,today,createRepository});
@@ -114,6 +129,14 @@ if (typeof document!=='undefined' && document.getElementById('attendanceForm')) 
             catch(error){message('Rekod demo gagal dipadam. Storan pelayar mungkin disekat.');}
             finally{busy=false;controls();}
         });
-        load({year:1,classId:'a',date:date.value});
+        
+                const params = new URLSearchParams(location.search);
+                const initial = {year:Number(params.get('tahun')),classId:params.get('kelas'),date:params.get('tarikh')};
+                try {
+                    AttendanceDemo.validateSelection(initial);
+                    year.value=initial.year; klass.value=initial.classId; date.value=initial.date;
+                } catch {}
+                load({year:Number(year.value),classId:klass.value,date:date.value});
+            
     })();
 }
