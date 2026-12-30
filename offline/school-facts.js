@@ -74,7 +74,7 @@ function roles(question,previous,docs,scope) {
         .sort((a,b)=>(historical ? 0 : Number(isCurrentKnowledge(b))-Number(isCurrentKnowledge(a))) ||
             String(b.year||'').localeCompare(String(a.year||'')) || String(b.published).localeCompare(String(a.published)));
     const descriptors=request.filter(word=>!['penolong','kanan','sesi','bidang','skop','tugas','jawatan','tanggungjawab',
-        'bertanggungjawab','urus','menjaga','atas','handle','in','charge','of','pada','masa','lalu','sebelum','historical','previously'].includes(word));
+        'bertanggungjawab','urus','menjaga','atas','handle','in','charge','of','pada','masa','lalu','sebelum','historical','previously','baharu','baru','new','now','currently'].includes(word));
     if (!matching.length) return {matches:[],clarification:'Rekod Penolong Kanan yang disahkan untuk tempoh itu belum tersedia.'};
     const selected=descriptors.length
         ? matching.filter(row=>descriptors.every(word=>words(row.key).some(term=>nearToken(word,term)))) : [];
