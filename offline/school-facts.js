@@ -25,6 +25,23 @@ function result(hit,question,before,detail,after='.') {
     return {matches:[hit.id ? {...answer,context:{question,documentId:hit.id}} : answer]};
 }
 
+// Current leadership and former leadership are separate, verified roles.
+// A confirmation date is not an appointment date or a complete historical record.
+function headteacher(question,docs,scope) {
+    const normalized=normalizeQuestion(question);
+    if (!/\bguru besar\b/.test(normalized) || historicalYear(normalized)) return null;
+    const request=words(normalized).filter(word=>!filler.test(word)&&
+        !['guru','besar','mantan','baharu','baru','dulu','dahulu','sebelum','terdahulu','status','jawatan','name','whos','currently','now','new','headteacher','headmistress'].includes(word));
+    if (request.length) return null;
+    const former=/\b(?:mantan|dulu|dahulu|sebelum|terdahulu)\b/.test(normalized);
+    const role=former?'mantan guru besar':'guru besar';
+    const row=table(docs,/^Jawatan\s*\|\s*Nama(?:\s*\|\s*Bidang)?$/i,scope)
+        .filter(item=>normalizeQuestion(item.key)===role && isCurrentKnowledge(item))
+        .sort((a,b)=>String(b.published).localeCompare(String(a.published)))[0];
+    if (!row) return null;
+    return result(row,question,(former?'Mantan Guru Besar':'Guru Besar')+' SKAWAD ialah ',row.value);
+}
+
 function roles(question,previous,docs,scope) {
     const normalized=normalizeQuestion(question);
     const prior=previous && normalizeQuestion(previous.question);
@@ -79,5 +96,5 @@ function profile(question,docs,scope) {
 }
 
 export function schoolFactAnswer(question,previous,scope,docs) {
-    return roles(question,previous,docs,scope) || profile(question,docs,scope);
+    return headteacher(question,docs,scope) || roles(question,previous,docs,scope) || profile(question,docs,scope);
 }

@@ -58,10 +58,10 @@ export function normalizeQuestion(text) {
     const phrases = normalized
         .replace(/\b(?:pk|gpk)\s*1\b/g, 'penolong kanan pentadbiran')
         .replace(/\b(?:pk|gpk|assistant head\s?teacher|deputy head\s?teacher|assistant principal|vice principal)\b/g,'penolong kanan')
-        .replace(/\b(?:gurubesar|headteacher|head teacher|school principal|principal|headship|gb|pengetua sekolah rendah|cikgu besar)\b/g, 'guru besar')
+        .replace(/\b(?:gurubesar|headteacher|head teacher|headmistress|headmaster|school principal|principal|headship|gb|pengetua sekolah rendah|cikgu besar)\b/g, 'guru besar')
         .replace(/\b(?:hal ehwal murid|student affairs)\b/g,'hem')
         .replace(/\b(?:pendidikan khas|special education)\b/g,'ppki')
-        .replace(/\b(?:kokurikulum|ko kurikulum|co curriculum|co curricular)\b/g,'kokurikulum')
+        .replace(/\b(?:kokurikulum|koko|ko kurikulum|co curriculum|co curricular)\b/g,'kokurikulum')
         .replace(/\bguru besar lama\b/g, 'mantan guru besar')
         .replace(/\b(?:district education office|pejabat pendidikan daerah)\b/g, 'ppd')
         .replace(/\b(?:state constituency|dewan undangan negeri)\b/g, 'dun')
