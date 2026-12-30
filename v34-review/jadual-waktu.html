@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#073b78">
+<title>Jadual Waktu | SKAWAD AI</title>
+<link rel="stylesheet" href="timetable-preview.css">
+</head>
+<body>
+<header class="banner">
+<div class="shell banner-inner">
+<a class="back" href="../keberadaan-guru.html">‹ Keberadaan Guru</a>
+<div class="identity"><span class="mark" aria-hidden="true">▦</span><div><h1>Jadual Waktu</h1><p>SK Kampung Jawa 2</p></div></div>
+</div>
+</header>
+<main class="shell">
+<p class="notice"><strong>Pratonton V34.</strong> Guna data rekaan sahaja. Fail dibaca dalam pelayar dan tidak dihantar atau disimpan ke pangkalan data.</p>
+<section class="panel" aria-labelledby="import-title">
+<div class="panel-heading"><div><h2 id="import-title">Import jadual waktu</h2><p>CSV mengikut templat · satu baris untuk setiap waktu pengajaran.</p></div></div>
+<div class="import-actions">
+<label class="file-label">Pilih fail CSV<input type="file" id="csv-file" accept=".csv,text/csv"></label>
+<button id="sample" class="primary" type="button">Muat data rekaan</button>
+<button id="template" class="secondary" type="button">Muat turun templat CSV</button>
+<button id="clear" class="secondary" type="button">Kosongkan</button>
+</div>
+<p id="import-status" class="status" role="status" aria-live="polite"></p>
+<div id="errors" class="errors" hidden><strong>Perlu dibetulkan</strong><ul id="error-list"></ul></div>
+</section>
+<section class="panel" aria-labelledby="preview-title">
+<div class="panel-heading"><div><h2 id="preview-title">Semak Jadual</h2><p id="current-source">Tiada fail disemak.</p></div></div>
+<div class="stats" aria-label="Ringkasan jadual">
+<div><span>Guru</span><strong id="teachers">0</strong></div>
+<div><span>Kelas</span><strong id="classes">0</strong></div>
+<div><span>Waktu</span><strong id="lessons">0</strong></div>
+</div>
+<div class="filters">
+<label>Lihat mengikut<select id="view"><option value="teacher">Guru</option><option value="class">Kelas</option></select></label>
+<label id="entity-label">Guru<select id="entity"></select></label>
+<label>Sesi<select id="session"><option value="">Semua</option><option>Pagi</option><option>Petang</option></select></label>
+<label>Hari<select id="day"><option value="">Semua hari</option><option value="1">Isnin</option><option value="2">Selasa</option><option value="3">Rabu</option><option value="4">Khamis</option><option value="5">Jumaat</option></select></label>
+</div>
+<p id="filtered-count" class="caption" aria-live="polite"></p>
+<div id="schedule" class="schedule" aria-label="Jadual mengikut hari"></div>
+</section>
+</main>
+<footer>Powered by <strong>IMRAX Core X1</strong></footer>
+<script type="module" src="./timetable-preview.mjs"></script>
+</body>
+</html>
