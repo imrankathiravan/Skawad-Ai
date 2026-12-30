@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "skawad-ai-v29.2-leadership-20261230";
+const CACHE_NAME = "skawad-ai-v29.2-leadership-20261230b";
 
 const FILES_TO_CACHE = [
     "./",

@@ -20,6 +20,22 @@ function table(documents,header,scope) {
     }));
 }
 
+
+// Display honorifics for the reviewed school leadership roster without altering
+// the original handbook excerpts or inferring a title for unlisted names.
+const leadershipTitles = new Map([
+    ['sahazian binti hj ahmad talib','Puan'],
+    ['abdul halim bin arsad','Encik'],
+    ['ganesh peremnath a/l selva rajoo','Encik'],
+    ['soraya nita binti othman','Puan'],
+    ['zaleha binti hamid','Puan'],
+    ['nor laily binti mohd yusof','Puan']
+]);
+function leadershipName(name) {
+    const title=leadershipTitles.get(name.trim().toLowerCase());
+    return title ? title+' '+name : name;
+}
+
 function result(hit,question,before,detail,after='.') {
     const answer=answerPacket(hit,before,detail,after);
     return {matches:[hit.id ? {...answer,context:{question,documentId:hit.id}} : answer]};
@@ -39,7 +55,7 @@ function headteacher(question,docs,scope) {
         .filter(item=>normalizeQuestion(item.key)===role && isCurrentKnowledge(item))
         .sort((a,b)=>String(b.published).localeCompare(String(a.published)))[0];
     if (!row) return null;
-    return result(row,question,(former?'Mantan Guru Besar':'Guru Besar')+' SKAWAD ialah ',row.value);
+    return result(row,question,(former?'Mantan Guru Besar':'Guru Besar')+' ialah ',leadershipName(row.value));
 }
 
 function roles(question,previous,docs,scope) {
@@ -66,12 +82,11 @@ function roles(question,previous,docs,scope) {
     if (!selected.length) return {matches:[],clarification:'Penolong Kanan yang mana? Pilih '+options.join(', ')+'.',
         context:{question:year?'Penolong Kanan '+year:'Penolong Kanan',documentId:matching[0].id}};
     const row=selected[0];
-    const time = row.year && (historical || !isCurrentKnowledge(row)) ? 'Pada tahun '+row.year+', ' : '';
     if (/\b(?:tugas|skop|tanggungjawab|bertanggungjawab|urus|menjaga)\b/i.test(normalized)) {
         if (!row.detail) return {matches:[],clarification:'Butiran tugas yang disahkan belum tersedia.'};
-        return result(row,row.key+(year?' '+year:''),time+(time?'bidang ':'Bidang ')+row.key+' merangkumi ',row.detail);
+        return result(row,row.key+(year?' '+year:''),'Bidang '+row.key+' merangkumi ',row.detail);
     }
-    return result(row,row.key+(year?' '+year:''),time+row.key+' SKAWAD ialah ',row.value);
+    return result(row,row.key+(year?' '+year:''),row.key+' ialah ',leadershipName(row.value));
 }
 
 function profile(question,docs,scope) {
